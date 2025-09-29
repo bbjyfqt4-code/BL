@@ -1,0 +1,105 @@
+import { useState, useEffect } from "react";
+
+export default function InvestmentDashboard() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+
+  const [balance, setBalance] = useState(0);
+  const [earnings, setEarnings] = useState(0);
+  const [timer, setTimer] = useState(24 * 60 * 60); // 24 hours in seconds
+
+  // Timer countdown effect
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    const interval = setInterval(() => {
+      setTimer((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [isLoggedIn]);
+
+  const formatTime = (seconds) => {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = seconds % 60;
+    return `${h.toString().padStart(2, "0")}:${m
+      .toString()
+      .padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
+  };
+
+  const handleRunCounter = () => {
+    if (timer === 0) {
+      setEarnings((prev) => prev + 1800);
+      setBalance((prev) => prev + 1800);
+      setTimer(24 * 60 * 60); // reset timer to 24h
+    }
+  };
+
+  const handleLogin = () => {
+    if (username && password) {
+      setIsLoggedIn(true);
+    }
+  };
+
+  if (!isLoggedIn) {
+    return (
+      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh", background: "#f3f4f6" }}>
+        <div style={{ background: "white", padding: "2rem", borderRadius: "1rem", boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }}>
+          <h1 style={{ fontSize: "20px", marginBottom: "1rem" }}>🔐 تسجيل الدخول</h1>
+          <input
+            placeholder="اسم المستخدم"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            style={{ display: "block", marginBottom: "1rem", padding: "0.5rem", width: "100%" }}
+          />
+          <input
+            placeholder="كلمة المرور"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            style={{ display: "block", marginBottom: "1rem", padding: "0.5rem", width: "100%" }}
+          />
+          <button onClick={handleLogin} style={{ padding: "0.5rem 1rem", background: "#2563eb", color: "white", borderRadius: "0.5rem", border: "none" }}>
+            دخول
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ minHeight: "100vh", background: "#f3f4f6", padding: "2rem" }}>
+      <h1 style={{ fontSize: "24px", fontWeight: "bold", marginBottom: "1rem" }}>📊 منصة BL للاستثمار</h1>
+
+      <div style={{ background: "white", padding: "1rem", borderRadius: "1rem", marginBottom: "1rem", boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }}>
+        <p>💰 الرصيد: {balance} دينار</p>
+        <p>📈 الأرباح اليومية: {earnings} دينار</p>
+        <p>⏳ العداد: {formatTime(timer)}</p>
+        <button onClick={handleRunCounter} disabled={timer > 0} style={{ marginTop: "1rem", padding: "0.5rem 1rem", background: timer > 0 ? "#9ca3af" : "#10b981", color: "white", borderRadius: "0.5rem", border: "none" }}>
+          شغّل العداد
+        </button>
+      </div>
+
+      <h2 style={{ fontSize: "20px", fontWeight: "bold", marginBottom: "1rem" }}>🛒 شراء عداد</h2>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "1rem" }}>
+        {[
+          { name: "V1", price: 50000, daily: 1800 },
+          { name: "V2", price: 150000, daily: 6000 },
+          { name: "V3", price: 400000, daily: 15000 },
+        ].map((item) => (
+          <div key={item.name} style={{ background: "white", padding: "1rem", borderRadius: "1rem", boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }}>
+            <h3 style={{ fontSize: "18px", fontWeight: "bold" }}>عداد {item.name}</h3>
+            <p>السعر: {item.price} دينار</p>
+            <p>الربح اليومي: {item.daily} دينار</p>
+            <button style={{ marginTop: "0.5rem", padding: "0.5rem 1rem", background: "#2563eb", color: "white", borderRadius: "0.5rem", border: "none" }}>شراء</button>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ background: "white", padding: "1rem", borderRadius: "1rem", marginTop: "1rem", boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }}>
+        <h2 style={{ fontSize: "18px", fontWeight: "bold" }}>💳 المحفظة</h2>
+        <button style={{ marginTop: "0.5rem", padding: "0.5rem 1rem", background: "#f59e0b", color: "white", borderRadius: "0.5rem", border: "none" }}>سحب الأرباح</button>
+      </div>
+    </div>
+  );
+}
